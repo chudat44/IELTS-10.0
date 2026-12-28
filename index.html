@@ -171,8 +171,8 @@ function loadLang(lang){
 const cjk=()=>L.lang==='zh';
 const lvKey=()=>L.lang==='zh'?'lv':'lvEn';
 const curLv=()=>S.set[lvKey()];
-const lvLabel=v=>(L.lang==='zh'?'HSK ':'Band ')+v;
-const inLv=c=>curLv()==='all'||c.lv===+curLv();
+const lvLabel=v=>v==='br'?'Bộ thủ':(L.lang==='zh'?'HSK ':'Band ')+v;
+const inLv=c=>curLv()==='all'||String(c.lv)===String(curLv());
 const lvName=()=>curLv()!=='all'?' ('+lvLabel(curLv())+')':'';
 function deckDef(id){return L.decks.find(d=>d.id===id)}
 function deckName(id){
@@ -296,7 +296,7 @@ function viewHome(){
   const all=stats(deckCards('all')),ndn=Math.max(0,S.set.newPerDay-nd()[L.lang]);
   const learned=all.l+all.m;
   let h=`<div class="tabs"><a href="#/zh" class="${L.lang==='zh'?'on':''}">中文 · HSK 1–6</a><a href="#/en" class="${L.lang==='en'?'on':''}">English · IELTS 5–8</a></div>`;
-  h+=`<div class="tabs sub">${(cjk()?['all',1,2,3,4,5,6]:['all',5,6,7,8]).map(v=>`<a href="#/${L.lang}" data-act="lv" data-v="${v}" class="${String(curLv())===String(v)?'on':''}">${v==='all'?'Tất cả':lvLabel(v)}</a>`).join('')}</div>`;
+  h+=`<div class="tabs sub">${(cjk()?['all','br',1,2,3,4,5,6]:['all',5,6,7,8]).map(v=>`<a href="#/${L.lang}" data-act="lv" data-v="${v}" class="${String(curLv())===String(v)?'on':''}">${v==='all'?'Tất cả':lvLabel(v)}</a>`).join('')}</div>`;
   h+=`<div class="tiles"><div class="tile"><b style="color:var(--warn)">${all.due}</b><span>cần ôn</span></div><div class="tile"><b>${ndn}</b><span>thẻ mới hôm nay</span></div><div class="tile"><b>${learned}/${all.total}</b><span>đã học</span></div><div class="tile"><b>🔥${streak()}</b><span>ngày liên tiếp</span></div></div>`;
   h+=`<div class="grid">${deckTile('all','Tất cả thẻ'+lvName(),deckCards('all'))}${deckTile('flag','★ Đã đánh dấu'+lvName(),deckCards('flag'))}${deckTile('hard','Thẻ khó (hay quên)'+lvName(),deckCards('hard'))}</div>`;
   const secs=[];
@@ -602,7 +602,7 @@ document.addEventListener('click',e=>{
   const el=e.target.closest('[data-act]');if(!el)return;
   const a=el.dataset.act;
   if(a==='noop')return;
-  if(a==='lv'){e.preventDefault();S.set[lvKey()]=el.dataset.v==='all'?'all':+el.dataset.v;L.cache={};save();viewHome();return}
+  if(a==='lv'){e.preventDefault();{const v=el.dataset.v;S.set[lvKey()]=(v==='all'||v==='br')?v:+v}L.cache={};save();viewHome();return}
   if(a==='say'){e.stopPropagation();say(el.dataset.t);return}
   if(a==='star'){
     e.stopPropagation();const id=el.dataset.id;

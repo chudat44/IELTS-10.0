@@ -65,6 +65,41 @@ for lv in (1,2,3,4,5,6):
                     x.append(['Ví dụ nghĩa %d'%(i+1),' — '.join(v for v in (s(q[5]),unslash(q[6]),s(q[7])) if v)])
             if x: c['x']=x
             cards.append(c)
+# ---------- 214 bộ thủ Khang Hy ----------
+wb=openpyxl.load_workbook(D+'BỘ THỦ TIẾNG TRUNG - 214 BỘ KHANG HY.xlsx')
+rad=[r for r in wb['214 bộ thủ'].iter_rows(min_row=3,values_only=True) if r[1]]
+# Chia theo số nét: gộp các số nét liền kề cho đến khi bộ thẻ có hơn 20 thẻ; phần dư cuối gộp vào bộ trước
+by={}
+for r in rad: by.setdefault(int(r[2]),[]).append(r)
+grp=[];cur=[]
+for n in sorted(by):
+    cur.append(n)
+    if sum(len(by[k]) for k in cur)>20: grp.append(cur);cur=[]
+if cur:
+    if grp: grp[-1]+=cur
+    else: grp.append(cur)
+for g in grp:
+    lab=('%d nét'%g[0]) if len(g)==1 else ('%d–%d nét'%(g[0],g[-1]))
+    did='zr_%02d'%g[0]
+    decks.append(dict(id=did,name='Bộ thủ %s'%lab,section='Bộ thủ',lv='br'))
+    for n in g:
+        for r in by[n]:
+            x=[['Hán Việt',s(r[4])],['Số nét',s(r[2])]]
+            if s(r[6]) and s(r[6])!='-': x.append(['Biến thể',s(r[6])])
+            x.append(['Chữ ví dụ',s(r[7])])
+            x.append(['Mức dùng',s(r[8])])
+            if s(r[10]): x.append(['Chữ HSK 1–4 có bộ này (%s chữ)'%s(r[9]),s(r[10])])
+            x.append(['Cách nhớ',s(r[11])])
+            cards.append(dict(id='zr|%d'%r[0],d=did,lv='br',w=s(r[1]),p=unslash(r[3]),t='Bộ thủ #%d · %s nét'%(r[0],s(r[2])),m=s(r[5]),x=x))
+    print('bộ thủ',lab,sum(len(by[n]) for n in g))
+decks.append(dict(id='zrv',name='Biến thể bộ thủ thường gặp',section='Bộ thủ',lv='br'))
+for r in wb['Biến thể thường gặp'].iter_rows(min_row=3,values_only=True):
+    if not r[1]: continue
+    nm=s(r[3]); py=nm.split(';',1)[1].strip() if ';' in nm else ''
+    vn=nm.split(';')[0].strip()
+    x=[['Tên gọi',vn],['Bộ gốc',s(r[2])],['Vị trí thường gặp',s(r[4])],['Chữ ví dụ',s(r[6])]]
+    cards.append(dict(id='zrv|%d'%r[0],d='zrv',lv='br',w=s(r[1]),p=py,t='Biến thể của bộ '+s(r[2]),m=s(r[5]),x=x))
+
 zh=dict(lang='zh',title='Tiếng Trung – HSK 1–6',speech='zh-CN',decks=decks,cards=cards)
 print('zh',len(decks),len(cards))
 open(OUT+'data-zh.js','w',encoding='utf-8').write('window.FLASH_DATA=window.FLASH_DATA||{};window.FLASH_DATA.zh='+json.dumps(zh,ensure_ascii=False,separators=(',',':'))+';')
