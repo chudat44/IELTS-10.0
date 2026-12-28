@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Flashcard – HSK 4 & IELTS</title>
+<title>Flashcard – HSK 1–6 & IELTS</title>
 <meta name="theme-color" content="#4f46e5">
-<meta name="description" content="Học từ vựng tiếng Trung HSK 4 và tiếng Anh IELTS bằng flashcard, lặp lại ngắt quãng, trắc nghiệm, gõ từ.">
+<meta name="description" content="Học từ vựng tiếng Trung HSK 1–6 và tiếng Anh IELTS bằng flashcard, lặp lại ngắt quãng, trắc nghiệm, gõ từ.">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -25,6 +25,7 @@ header.top h1{font-size:1.1rem;margin:0;flex:1;white-space:nowrap;overflow:hidde
 .tabs{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;margin:4px 0 14px}
 .tabs a{flex:1;text-align:center;padding:9px 6px;border-radius:9px;font-weight:600;color:var(--mute)}
 .tabs a.on{background:var(--acc);color:#fff}
+.tabs.sub{margin-top:-6px}.tabs.sub a{padding:6px 2px;font-size:.88rem}
 .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}
 .tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center}
 .tile b{display:block;font-size:1.35rem;line-height:1.2}
@@ -140,7 +141,7 @@ function normPy(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f
 
 /* ====================== lưu trữ ====================== */
 const KEY='flashcards.v1';
-const DEF={newPerDay:20,maxReviews:100,dir:'fwd',showPh:false,autoSpeak:false,rate:.9,theme:'auto',quizSize:10,lang:'zh',voice_zh:'',voice_en:''};
+const DEF={newPerDay:20,maxReviews:100,dir:'fwd',showPh:false,autoSpeak:false,rate:.9,theme:'auto',quizSize:10,lang:'zh',lv:'all',voice_zh:'',voice_en:''};
 let mem=null,S;
 const store={get(){try{return localStorage.getItem(KEY)}catch(e){return mem}},set(v){try{localStorage.setItem(KEY,v)}catch(e){mem=v}}};
 function load(){
@@ -168,18 +169,20 @@ function loadLang(lang){
   });
 }
 const cjk=()=>L.lang==='zh';
+const inLv=c=>L.lang!=='zh'||S.set.lv==='all'||c.lv===+S.set.lv;
+const lvName=()=>L.lang==='zh'&&S.set.lv!=='all'?' (HSK '+S.set.lv+')':'';
 function deckDef(id){return L.decks.find(d=>d.id===id)}
 function deckName(id){
-  if(id==='all')return 'Tất cả thẻ';if(id==='flag')return '★ Đã đánh dấu';if(id==='hard')return 'Thẻ khó (hay quên)';
+  if(id==='all')return 'Tất cả thẻ'+lvName();if(id==='flag')return '★ Đã đánh dấu'+lvName();if(id==='hard')return 'Thẻ khó (hay quên)'+lvName();
   if(id.includes('~')){const[b,i]=id.split('~');const d=deckDef(b);return d?d.name.replace(/^\d+\s*/,'')+' › '+d.groups[+i]:id}
   const d=deckDef(id);return d?d.name:id;
 }
 function deckCards(id){
   if(L.cache[id])return L.cache[id];
   let r,c=true;
-  if(id==='all')r=L.cards;
-  else if(id==='flag'){r=L.cards.filter(x=>S.flags[x.id]);c=false}
-  else if(id==='hard'){r=L.cards.filter(x=>{const s=S.cards[x.id];return s&&s[4]>=2});c=false}
+  if(id==='all')r=L.cards.filter(inLv);
+  else if(id==='flag'){r=L.cards.filter(x=>inLv(x)&&S.flags[x.id]);c=false}
+  else if(id==='hard'){r=L.cards.filter(x=>{const s=S.cards[x.id];return inLv(x)&&s&&s[4]>=2});c=false}
   else if(id.includes('~')){const[b,i]=id.split('~');const d=deckDef(b);r=d?L.cards.filter(x=>x.d===b&&x.g===d.groups[+i]):[]}
   else r=L.cards.filter(x=>x.d===id);
   if(c)L.cache[id]=r;return r;
@@ -271,7 +274,7 @@ function termBlock(c,showPh){
   return`<div class="term${cjk()?' cjk':''}">${esc(c.w)}${spk(c.w)}</div>`+(showPh&&c.p?`<div class="ph">${esc(phon(c))}</div>`:'');
 }
 function chips(c){
-  return`<div class="chips"><span class="chip">${esc(deckName(c.d).replace(/^\d+\s*/,''))}</span>${c.t?`<span class="chip pos">${esc(c.t)}</span>`:''}${c.g&&L.lang==='en'&&c.d!=='eid'?`<span class="chip">${esc(c.g)}</span>`:''}${c.d==='eid'&&c.g?`<span class="chip">${esc(c.g)}</span>`:''}<button class="star${S.flags[c.id]?' on':''}" data-act="star" data-id="${esc(c.id)}" title="Đánh dấu">★</button></div>`;
+  return`<div class="chips">${c.lv?`<span class="chip">HSK ${c.lv}</span>`:''}<span class="chip">${esc(deckName(c.d).replace(/^\d+\s*/,''))}</span>${c.t?`<span class="chip pos">${esc(c.t)}</span>`:''}${c.g&&L.lang==='en'&&c.d!=='eid'?`<span class="chip">${esc(c.g)}</span>`:''}${c.d==='eid'&&c.g?`<span class="chip">${esc(c.g)}</span>`:''}<button class="star${S.flags[c.id]?' on':''}" data-act="star" data-id="${esc(c.id)}" title="Đánh dấu">★</button></div>`;
 }
 
 /* ====================== khung trang ====================== */
@@ -287,20 +290,21 @@ function deckTile(id,name,list,extra){
   return`<a class="deck" href="#/${L.lang}/deck/${encodeURIComponent(id)}"><div class="dn">${esc(name)}</div><div class="dm">${s.total} thẻ${s.due?` · <b>${s.due} cần ôn</b>`:''}${extra||''}</div><div class="bar"><i class="m" style="width:${pm}%"></i><i class="l" style="width:${pl}%"></i></div></a>`;
 }
 function viewHome(){
-  const all=stats(L.cards),ndn=Math.max(0,S.set.newPerDay-nd()[L.lang]);
+  const all=stats(deckCards('all')),ndn=Math.max(0,S.set.newPerDay-nd()[L.lang]);
   const learned=all.l+all.m;
-  let h=`<div class="tabs"><a href="#/zh" class="${L.lang==='zh'?'on':''}">中文 · HSK 4</a><a href="#/en" class="${L.lang==='en'?'on':''}">English · IELTS</a></div>`;
+  let h=`<div class="tabs"><a href="#/zh" class="${L.lang==='zh'?'on':''}">中文 · HSK 1–6</a><a href="#/en" class="${L.lang==='en'?'on':''}">English · IELTS</a></div>`;
+  if(cjk())h+=`<div class="tabs sub">${['all',1,2,3,4,5,6].map(v=>`<a href="#/zh" data-act="lv" data-v="${v}" class="${String(S.set.lv)===String(v)?'on':''}">${v==='all'?'Tất cả':'HSK '+v}</a>`).join('')}</div>`;
   h+=`<div class="tiles"><div class="tile"><b style="color:var(--warn)">${all.due}</b><span>cần ôn</span></div><div class="tile"><b>${ndn}</b><span>thẻ mới hôm nay</span></div><div class="tile"><b>${learned}/${all.total}</b><span>đã học</span></div><div class="tile"><b>🔥${streak()}</b><span>ngày liên tiếp</span></div></div>`;
-  h+=`<div class="grid">${deckTile('all','Tất cả thẻ',L.cards)}${deckTile('flag','★ Đã đánh dấu',deckCards('flag'))}${deckTile('hard','Thẻ khó (hay quên)',deckCards('hard'))}</div>`;
+  h+=`<div class="grid">${deckTile('all','Tất cả thẻ'+lvName(),deckCards('all'))}${deckTile('flag','★ Đã đánh dấu'+lvName(),deckCards('flag'))}${deckTile('hard','Thẻ khó (hay quên)'+lvName(),deckCards('hard'))}</div>`;
   const secs=[];
-  for(const d of L.decks){let s=secs.find(x=>x.n===d.section);if(!s)secs.push(s={n:d.section,d:[]});s.d.push(d)}
+  for(const d of L.decks){if(d.lv&&!inLv(d))continue;let s=secs.find(x=>x.n===d.section);if(!s)secs.push(s={n:d.section,d:[]});s.d.push(d)}
   for(const s of secs){
     h+=`<h2 class="sec">${esc(s.n)}</h2><div class="grid">${s.d.map(d=>deckTile(d.id,d.name,deckCards(d.id))).join('')}</div>`;
   }
   for(const d of L.decks)if(d.groups){
     h+=`<h2 class="sec">${esc(d.name)} – theo nhóm chuyên ngành</h2><div class="grid">${d.groups.map((g,i)=>deckTile(d.id+'~'+i,g,deckCards(d.id+'~'+i))).join('')}</div>`;
   }
-  shell('Flashcard '+(cjk()?'HSK 4':'IELTS'),h);
+  shell('Flashcard '+(cjk()?'HSK':'IELTS'),h);
 }
 
 /* ====================== TRANG BỘ THẺ ====================== */
@@ -595,6 +599,7 @@ document.addEventListener('click',e=>{
   const el=e.target.closest('[data-act]');if(!el)return;
   const a=el.dataset.act;
   if(a==='noop')return;
+  if(a==='lv'){e.preventDefault();S.set.lv=el.dataset.v==='all'?'all':+el.dataset.v;L.cache={};save();viewHome();return}
   if(a==='say'){e.stopPropagation();say(el.dataset.t);return}
   if(a==='star'){
     e.stopPropagation();const id=el.dataset.id;

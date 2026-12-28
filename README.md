@@ -1,8 +1,8 @@
-# Flashcard HSK 4 & IELTS
+# Flashcard HSK 1–6 & IELTS
 
-Web app tĩnh (HTML/JS thuần, không cần server, không phụ thuộc thư viện ngoài) để học từ vựng từ hai file Excel:
+Web app tĩnh (HTML/JS thuần, không cần server, không phụ thuộc thư viện ngoài) để học từ vựng từ các file Excel trong `.a-personal/data/`:
 
-- **Tiếng Trung** – 1000 từ HSK 4 (21 chủ đề) + 803 chữ Hán đơn (bộ thủ, cách nhớ).
+- **Tiếng Trung** – HSK 1 đến 6, mỗi cấp 21 chủ đề từ ghép + bộ chữ Hán đơn (bộ thủ, cách nhớ): HSK 1 (506 từ, 304 chữ), HSK 2 (768 từ, 498 chữ), HSK 3 (970 từ, 652 chữ), HSK 4 (1000 từ, 803 chữ), HSK 5 (1069 từ, 941 chữ), HSK 6 (1798 từ, 1342 chữ). Trang chủ có bộ lọc cấp HSK.
 - **Tiếng Anh** – 1835 từ IELTS (21 chủ đề, riêng sheet 03 chia 10 nhóm chuyên ngành công nghệ) + 152 idiom.
 
 ## Tính năng
@@ -33,6 +33,3 @@ Lưu ý: tiến độ học gắn với từng địa chỉ (tên miền) và t�
 
 ## Cập nhật từ vựng
 Sửa file Excel, chạy lại `python3 tools/export_cards.py` (cần `openpyxl`; đường dẫn file Excel nằm ở đầu script) để tạo lại hai file `data-*.js`, rồi đổi `VERSION` trong `sw.js` để người dùng đã cài app nhận bản mới. Tiến độ cũ được giữ vì khóa thẻ là chính từ vựng (`zh|爱情`, `en|curriculum`).
-# IELTS-10.0
-# IELTS-10.0
-# IELTS-10.0

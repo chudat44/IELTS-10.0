@@ -1,7 +1,7 @@
 {
-  "name": "Flashcard HSK 4 & IELTS",
+  "name": "Flashcard HSK 1–6 & IELTS",
   "short_name": "Flashcard",
-  "description": "Học từ vựng tiếng Trung HSK 4 và tiếng Anh IELTS bằng flashcard lặp lại ngắt quãng.",
+  "description": "Học từ vựng tiếng Trung HSK 1–6 và tiếng Anh IELTS bằng flashcard lặp lại ngắt quãng.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
