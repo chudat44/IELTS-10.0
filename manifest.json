@@ -1,0 +1,12 @@
+{
+  "name": "Flashcard HSK 4 & IELTS",
+  "short_name": "Flashcard",
+  "description": "Học từ vựng tiếng Trung HSK 4 và tiếng Anh IELTS bằng flashcard lặp lại ngắt quãng.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f7fb",
+  "theme_color": "#4f46e5",
+  "lang": "vi",
+  "icons": [{"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}]
+}
