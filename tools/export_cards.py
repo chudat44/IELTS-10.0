@@ -69,34 +69,50 @@ zh=dict(lang='zh',title='Tiếng Trung – HSK 1–6',speech='zh-CN',decks=decks
 print('zh',len(decks),len(cards))
 open(OUT+'data-zh.js','w',encoding='utf-8').write('window.FLASH_DATA=window.FLASH_DATA||{};window.FLASH_DATA.zh='+json.dumps(zh,ensure_ascii=False,separators=(',',':'))+';')
 
-# ---------- English ----------
-wb=openpyxl.load_workbook(D+'IELTS BAND 8 - TỪ VỰNG VÀ IDIOM THEO CHỦ ĐỀ.xlsx')
+# ---------- English (IELTS Band 5–8) ----------
+TYPE_SHEETS={'Tính từ','Tính từ + giới từ','Tính từ ghép','Động từ','Phrasal verbs','Động từ + giới từ','Động từ ghép'}
+EN_FILES={
+ 5:'IELTS BAND 5 - TỪ VỰNG THEO CHỦ ĐỀ VÀ LOẠI TỪ.xlsx',
+ 6:'IELTS BAND 6 - TỪ VỰNG THEO CHỦ ĐỀ VÀ LOẠI TỪ.xlsx',
+ 7:'IELTS BAND 7 - TỪ VỰNG THEO CHỦ ĐỀ VÀ LOẠI TỪ.xlsx',
+ 8:'IELTS BAND 8 - TỪ VỰNG THEO CHỦ ĐỀ VÀ LOẠI TỪ.xlsx'}
 decks=[];cards=[];seen=set()
-for ws in wb.worksheets:
-    t=ws.title
-    if t=='Mục lục': continue
-    if t=='Idioms':
-        decks.append(dict(id='eid',name='Idioms (thành ngữ)',section='Idioms'))
+for bd,fn in EN_FILES.items():
+    wb=openpyxl.load_workbook(D+fn)
+    # Band 8 giữ nguyên mã cũ (e01, en|từ, ei|idiom) để không mất tiến độ đã lưu
+    dpre='e' if bd==8 else 'e%d_'%bd
+    cpre='en|' if bd==8 else 'en%d|'%bd
+    for ws in wb.worksheets:
+        t=ws.title
+        if t=='Mục lục': continue
+        if t=='Idioms':
+            decks.append(dict(id='eid',name='Idioms (thành ngữ)',section='Band 8 – Idioms',lv=8))
+            for r in ws.iter_rows(min_row=3,values_only=True):
+                if not r[1]: continue
+                x=[]
+                for lab,v in (('Kiểu dùng',r[7]),('Cấu trúc & cách dùng',r[8]),('Lưu ý khi dùng',r[9]),('Ví dụ khác',' — '.join(y for y in (s(r[10]),s(r[11])) if y))):
+                    if s(v): x.append([lab,s(v)])
+                c=dict(id='ei|'+s(r[1]),d='eid',lv=8,w=s(r[1]),p='',t=s(r[2]),m=s(r[3]),e=s(r[4]),em=s(r[5]),g=s(r[6]))
+                if x: c['x']=x
+                cards.append(c)
+            continue
+        num=t.split(' ')[0]; did=dpre+num
+        typ=t[len(num):].strip() in TYPE_SHEETS
+        decks.append(dict(id=did,name=t,lv=bd,section='Band %d – %s'%(bd,'Tính từ & động từ' if typ else 'Từ vựng theo chủ đề')))
+        groups=[]
         for r in ws.iter_rows(min_row=3,values_only=True):
             if not r[1]: continue
-            cards.append(dict(id='ei|'+s(r[1]),d='eid',w=s(r[1]),p='',t=s(r[2]),m=s(r[3]),e=s(r[4]),em=s(r[5]),g=s(r[6])))
-        continue
-    num=t.split(' ')[0]; did='e'+num
-    decks.append(dict(id=did,name=t,section='Từ vựng theo chủ đề'))
-    groups=[]
-    for r in ws.iter_rows(min_row=3,values_only=True):
-        if not r[1]: continue
-        w=s(r[1]); cid='en|'+w.lower()
-        if cid in seen: print('dup',w); continue
-        seen.add(cid)
-        c=dict(id=cid,d=did,w=w,p=unslash(r[2]),t=s(r[3]),m=s(r[4]),e=s(r[5]),em=s(r[6]))
-        if s(r[7]): c['x']=[['Kết hợp từ / đồng nghĩa',s(r[7])]]
-        if len(r)>8 and s(r[8]):
-            c['g']=s(r[8])
-            if c['g'] not in groups: groups.append(c['g'])
-        cards.append(c)
-    if groups:
-        decks[-1]['groups']=groups
-en=dict(lang='en',title='Tiếng Anh – IELTS Band 8',speech='en-US',decks=decks,cards=cards)
+            w=s(r[1]); cid=cpre+w.lower()
+            assert cid not in seen,('dup',bd,w)
+            seen.add(cid)
+            c=dict(id=cid,d=did,lv=bd,w=w,p=unslash(r[2]),t=s(r[3]),m=s(r[4]),e=s(r[5]),em=s(r[6]))
+            if s(r[7]): c['x']=[['Kết hợp từ / đồng nghĩa',s(r[7])]]
+            if len(r)>8 and s(r[8]):
+                c['g']=s(r[8])
+                if not typ and c['g'] not in groups: groups.append(c['g'])
+            cards.append(c)
+        if groups:
+            decks[-1]['groups']=groups
+en=dict(lang='en',title='Tiếng Anh – IELTS Band 5–8',speech='en-US',decks=decks,cards=cards)
 print('en',len(decks),len(cards))
 open(OUT+'data-en.js','w',encoding='utf-8').write('window.FLASH_DATA=window.FLASH_DATA||{};window.FLASH_DATA.en='+json.dumps(en,ensure_ascii=False,separators=(',',':'))+';')

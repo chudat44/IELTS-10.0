@@ -3,7 +3,7 @@
 Web app tĩnh (HTML/JS thuần, không cần server, không phụ thuộc thư viện ngoài) để học từ vựng từ các file Excel trong `.a-personal/data/`:
 
 - **Tiếng Trung** – HSK 1 đến 6, mỗi cấp 21 chủ đề từ ghép + bộ chữ Hán đơn (bộ thủ, cách nhớ): HSK 1 (506 từ, 304 chữ), HSK 2 (768 từ, 498 chữ), HSK 3 (970 từ, 652 chữ), HSK 4 (1000 từ, 803 chữ), HSK 5 (1069 từ, 941 chữ), HSK 6 (1798 từ, 1342 chữ). Trang chủ có bộ lọc cấp HSK.
-- **Tiếng Anh** – 1835 từ IELTS (21 chủ đề, riêng sheet 03 chia 10 nhóm chuyên ngành công nghệ) + 152 idiom.
+- **Tiếng Anh** – IELTS Band 5, 6, 7, 8 (6656 thẻ). Mỗi band có sheet theo chủ đề và sheet theo loại từ (tính từ, tính từ + giới từ, tính từ ghép, động từ, phrasal verbs, động từ + giới từ, động từ ghép). Band 8 còn có sheet 03 chia 10 nhóm chuyên ngành công nghệ và 251 idiom kèm kiểu dùng, cấu trúc, lưu ý. Trang chủ có bộ lọc Band (chọn riêng cho từng ngôn ngữ).
 
 ## Tính năng
 - **Học theo lịch** (lặp lại ngắt quãng, kiểu SM-2): chấm Lại / Khó / Tốt / Dễ, mỗi nút hiện khoảng ôn kế tiếp. Giới hạn thẻ mới mỗi ngày chỉnh được.
