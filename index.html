@@ -214,6 +214,7 @@ function sched(s,r){
   return[ef,n,t+n,reps+1,lap];
 }
 function ivLabel(n){if(n<1)return'phiên này';if(n<30)return n+' ngày';if(n<365)return Math.round(n/30)+' tháng';return(n/365).toFixed(1).replace('.0','')+' năm'}
+function toggleFlag(id){if(S.flags[id])delete S.flags[id];else S.flags[id]=1;save()}
 function applyRating(c,r){
   const old=S.cards[c.id];
   if(!old)nd()[L.lang]++;
@@ -606,7 +607,7 @@ document.addEventListener('click',e=>{
   if(a==='say'){e.stopPropagation();say(el.dataset.t);return}
   if(a==='star'){
     e.stopPropagation();const id=el.dataset.id;
-    if(S.flags[id])delete S.flags[id];else S.flags[id]=1;save();
+    toggleFlag(id);
     document.querySelectorAll('.star').forEach(b=>{if(b.dataset.id===id)b.classList.toggle('on',!!S.flags[id])});return;
   }
   if(a==='flip'){SS.flip=true;drawStudy()}
@@ -637,7 +638,7 @@ document.addEventListener('keydown',e=>{
     if(e.key===' '||e.key==='Enter'){e.preventDefault();if(!SS.flip){SS.flip=true;drawStudy()}}
     else if(SS.flip&&/^[1-4]$/.test(e.key)){const n=+e.key-1;if(SS.free){rateStudy(n===0?0:2)}else rateStudy(n)}
     else if(e.key==='s'||e.key==='S')say(c.w);
-    else if(e.key==='f'||e.key==='F'){if(S.flags[c.id])delete S.flags[c.id];else S.flags[c.id]=1;save();drawStudy()}
+    else if(e.key==='f'||e.key==='F'){toggleFlag(c.id);drawStudy()}
   }else if(/\/quiz\//.test(h)&&SQ&&!inInput){
     if(SQ.i>=SQ.qs.length)return;
     if(SQ.pick===null&&/^[1-4]$/.test(e.key)){if(+e.key<=SQ.qs[SQ.i].opts.length)pickQuiz(+e.key-1)}
